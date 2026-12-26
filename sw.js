@@ -1,8 +1,3 @@
-// Keeps the page itself available without a connection. Scans always need the internet.
-const NAME = 'stall-3', FILES = ['./', 'index.html', 'style.css', 'kinds.js', 'channels.js', 'trust.js', 'example.js', 'host.js', 'app.js', 'photo.jpg', 'manifest.webmanifest', 'icons/icon-192.png'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES))); });
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('stall-') && n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
-self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(NAME).then(x => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
-});
+// The earlier version of this page kept a copy of itself. This removes it.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('stall-')).map(n => caches.delete(n)))).then(() => self.registration.unregister()).then(() => clients.matchAll({ type: 'window' })).then(w => w.forEach(c => c.navigate(c.url)))));
