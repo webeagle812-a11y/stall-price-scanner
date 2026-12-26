@@ -3,7 +3,7 @@
 Photograph second-hand goods and see brand, age, value and where to sell them.
 
 - **In the browser:** https://webeagle812-a11y.github.io/stall-price-scanner/
-- **Android app:** https://webeagle812-a11y.github.io/stall-price-scanner/download.html (needs a passcode)
+- **Android app:** https://webeagle812-a11y.github.io/stall-price-scanner/download.html
 
 ![QR code for the Android app](app-qr.png)
 
