@@ -19,6 +19,7 @@ h1{font-size:30px;line-height:1.15;margin:16px 0 8px}
 h2{font-size:18px;margin:36px 0 6px}
 p{margin:0 0 12px}
 .soft{color:#bdb7aa}
+.soft a{color:#ffe14a}
 .btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 16px;border:1px solid #57534b;border-radius:12px;color:#f7f4ec;font-weight:600;text-decoration:none;margin:12px 0}
 .go{background:#ffe14a;border-color:#ffe14a;color:#1a1700}
 .btn:hover{border-color:#f7f4ec}
@@ -34,16 +35,16 @@ p{margin:0 0 12px}
   <img class="mark" src="icons/icon-192.png" alt="">
   <h1>Stall price scanner</h1>
   <p>Take a photo of second-hand goods. See what each item is worth and where to sell it.</p>
-  <a class="btn go" href="https://claude.ai/artifact/NE9WuM5uRZAZNPnSqLGrKf">Open the scanner</a>
-  <p class="soft">Sign in with your Claude account. No API key is needed.</p>
   <h2>Android</h2>
-  <a class="btn" href="https://github.com/webeagle812-a11y/stall-price-scanner/releases/latest/download/stall-price-scanner.apk">Download the app</a>
-  <p class="soft">Open the downloaded file and tap Install. If Android asks, allow your browser to install apps.</p>
+  <a class="btn go" href="https://github.com/webeagle812-a11y/stall-price-scanner/releases/latest/download/stall-price-scanner.apk">Download the app</a>
+  <p class="soft">Open the downloaded file, tap Install or Update, then tap Open. The scanner starts straight away.</p>
+  <a class="btn" href="intent://open#Intent;scheme=stallprices;package=io.github.webeagle812a11y.stallscanner;end">Open the installed app</a>
+  <h2>iPhone, iPad or computer</h2>
+  <a class="btn" href="https://claude.ai/artifact/NE9WuM5uRZAZNPnSqLGrKf">Open the scanner</a>
+  <p class="soft">There is nothing to install. On an iPhone, you can use Share, then Add to Home Screen.</p>
   <div class="qr"><img src="app-qr.png" alt="QR code that opens this page" width="148" height="148"><p>On a computer? Scan this with your phone.</p></div>
-  <h2>iPhone and iPad</h2>
-  <p class="soft">Open the scanner in Safari, tap Share, then Add to Home Screen.</p>
-  <h2>Computer</h2>
-  <p class="soft">Open the scanner in any browser. There is nothing to install.</p>
+  <h2>Is it safe?</h2>
+  <p class="soft">The Android app asks for no permissions. It only opens the scanner on claude.ai in your browser, so you sign in there and the app never sees your password or photos.</p>
 </main>
 </body>
 </html>
