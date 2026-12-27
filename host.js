@@ -229,7 +229,7 @@
   /* ---------- without a key: the photo goes to the Claude app with ready-made instructions ---------- */
   const N = SL ? {
     scan: 'Vprašaj Claude', shoot: 'Slikaj', pick: 'Naloži', fit: 'Prilagodi', title: 'Skener cen', start: 'Slikaj predmete ali naloži fotografijo. Cene poišče tvoja aplikacija Claude.', ready: 'Fotografija je pripravljena.', first: 'Najprej slikaj predmete ali naloži fotografijo.',
-    head: 'Fotografija je pripravljena', how: 'Tapni <b>Pošlji v Claude</b>, na seznamu izberi <b>Claude</b> in tam pošlji sporočilo.', market: 'Kje prodajaš', send: 'Pošlji v Claude', paste: 'Če v Claudu ni navodila, ga prilepi v sporočilo. Že je kopirano.', copy: 'Kopiraj navodilo', copied: 'Navodilo je kopirano.', noCopy: 'Navodila ni bilo mogoče kopirati.',
+    head: 'Fotografija je pripravljena', how: 'Tapni <b>Pošlji v Claude</b>, na seznamu izberi <b>Claude</b> in tam pošlji sporočilo. Če Claude ni viden, tapni <b>Več</b>.', market: 'Kje prodajaš', send: 'Pošlji v Claude', paste: 'Če v Claudu ni navodila, ga prilepi v sporočilo. Že je kopirano.', copy: 'Kopiraj navodilo', copied: 'Navodilo je kopirano.', noCopy: 'Navodila ni bilo mogoče kopirati.',
     manual: 'Ta brskalnik fotografije ne more poslati neposredno. Naredi tako:', m1: 'Kopiraj navodilo.', m2: 'Shrani fotografijo.', m3: 'Odpri Claude, dodaj fotografijo in prilepi navodilo.', saveIt: 'Shrani fotografijo', openIt: 'Odpri Claude', sent: 'Odgovor s cenami je v aplikaciji Claude.', keyMode: 'Uporabi s ključem API',
     prompt: p => `Na fotografiji so rabljeni predmeti, ki jih želim oceniti in prodati. Država prodaje: ${LANDS[p.land] || p.land}, valuta ${p.cur}.
 
@@ -242,7 +242,7 @@
 Odgovori v slovenščini. Najprej naj bo tabela: številka, predmet in mesto na sliki, znamka in starost, običajna cena, razpon, zanesljivost, kje prodati. Nato za 5 najvrednejših predmetov dodaj dokaze, primerljive oglase s povezavami in kaj moram preveriti v živo. Na koncu navedi skupno vrednost, najboljšo najdbo in katere dele naj slikam od blizu za zanesljivejšo oceno.`
   } : {
     scan: 'Ask Claude', shoot: 'Take photo', pick: 'Upload', fit: 'Fit', title: 'Stall price scanner', start: 'Photograph the items or upload a photo. Your Claude app finds the prices.', ready: 'The photo is ready.', first: 'Take or upload a photo first.',
-    head: 'The photo is ready', how: 'Tap <b>Send to Claude</b>, choose <b>Claude</b> in the list, and send the message there.', market: 'Where you would sell', send: 'Send to Claude', paste: 'If the instructions are missing in Claude, paste them into the message. They are already copied.', copy: 'Copy instructions', copied: 'Instructions copied.', noCopy: 'The instructions could not be copied.',
+    head: 'The photo is ready', how: 'Tap <b>Send to Claude</b>, choose <b>Claude</b> in the list, and send the message there. If you do not see Claude, tap <b>More</b>.', market: 'Where you would sell', send: 'Send to Claude', paste: 'If the instructions are missing in Claude, paste them into the message. They are already copied.', copy: 'Copy instructions', copied: 'Instructions copied.', noCopy: 'The instructions could not be copied.',
     manual: 'This browser cannot send the photo directly. Do this instead:', m1: 'Copy the instructions.', m2: 'Save the photo.', m3: 'Open Claude, add the photo and paste the instructions.', saveIt: 'Save photo', openIt: 'Open Claude', sent: 'The answer with prices is in the Claude app.', keyMode: 'Use with an API key',
     prompt: p => `This photo shows second-hand items I want to value and sell. Market: ${p.land}, currency ${p.cur}.
 
@@ -279,7 +279,7 @@ Start with a table: number, item and place in the photo, brand and age, typical 
       $('sendcopy').onclick = async () => { const ok = await copy(); if ($('keymsg')) msg(ok ? N.copied : N.noCopy); };
       if ($('sendsave')) $('sendsave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
       if ($('send')) $('send').onclick = async () => {
-        copy(); // not awaited: sharing must start directly from the tap
+        await Promise.race([copy(), wait(700)]); // copy first: once the list opens, the page may no longer write to the clipboard
         try { await navigator.share({ files: [file], text: text() }); box.close(); tell(N.sent); }
         catch (e) { if (e.name !== 'AbortError' && box.open) view(false); }
       };
