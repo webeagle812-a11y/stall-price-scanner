@@ -122,7 +122,7 @@
     needKey: 'Najprej prilepi ključ.', short: 'Geslo naj ima vsaj 10 znakov.', safe: 'Ključ se zaklene z geslom in ostane na tvojih napravah. Pošlje se samo Claudu. Vsak pregled porabi dobroimetje v Claude Console.',
     onPc: `Najlažje gre z računalnikom. Tam odpri <b>${HOME.replace('https://', '')}</b>, nastavi skener in s telefonom poslikaj kodo QR, ki se pokaže.`, here: 'Nastavi kar na tem telefonu',
     install: 'Namesti', installNow: 'Namesti zdaj', installText: 'Skener dobi svojo ikono in se odpre kot aplikacija.', menu: 'V Chromu odpri meni s tremi pikami in izberi Namesti aplikacijo ali Dodaj na začetni zaslon.', ios: 'V Safariju tapni Deli, nato Dodaj na začetni zaslon.', done: 'Skener je nameščen.',
-    phone: 'Odpri na telefonu', phoneText: 'S kamero telefona poslikaj kodo in vpiši isto geslo. Koda vsebuje zaklenjen ključ, zato je ne objavljaj.', phoneFirst: 'Koda QR za telefon se pokaže, ko nastaviš skener.',
+    phone: 'Odpri na telefonu', phoneText: 'S kamero telefona poslikaj kodo in vpiši isto geslo. Koda vsebuje zaklenjen ključ, zato je ne objavljaj.', phonePlain: 'S kamero telefona poslikaj kodo. Gesla ali ključa ne potrebuješ.',
     settings: 'Dostop do Clauda', change: 'Zamenjaj ključ ali geslo', lock: 'Zakleni', forget: 'Odstrani s te naprave', account: 'Dostop', used: 'Porabljeno na tej napravi: približno $', none: 'Skener še ni nastavljen', locked: 'Zaklenjeno', old: 'Ta brskalnik ne podpira zaklepanja. Uporabi novejši Chrome, Edge ali Safari.'
   } : {
     unlock: 'Enter the password', unlockText: 'This is the password you chose when you set up the scanner.', pass: 'Password', remember: 'Remember on this device', open: 'Open', opening: 'Opening...', wrong: 'Wrong password.',
@@ -131,7 +131,7 @@
     needKey: 'Paste your key first.', short: 'Use at least 10 characters for the password.', safe: 'The key is locked with your password and stays on your devices. It is sent only to Claude. Each scan uses credit in your Claude Console.',
     onPc: `A computer makes this easier. Open <b>${HOME.replace('https://', '')}</b> there, set up the scanner, and scan the QR code it shows with this phone.`, here: 'Set up on this phone instead',
     install: 'Install', installNow: 'Install now', installText: 'The scanner gets its own icon and opens like an app.', menu: 'In Chrome, open the three-dot menu and choose Install app or Add to Home screen.', ios: 'In Safari, tap Share, then Add to Home Screen.', done: 'The scanner is installed.',
-    phone: 'Open on your phone', phoneText: 'Scan the code with your phone camera and enter the same password. The code holds the locked key, so do not post it anywhere.', phoneFirst: 'The QR code for your phone appears once the scanner is set up.',
+    phone: 'Open on your phone', phoneText: 'Scan the code with your phone camera and enter the same password. The code holds the locked key, so do not post it anywhere.', phonePlain: 'Scan the code with your phone camera. You need no password or key.',
     settings: 'Claude access', change: 'Change key or password', lock: 'Lock', forget: 'Remove from this device', account: 'Access', used: 'Used on this device: about $', none: 'Not set up yet', locked: 'Locked', old: 'This browser cannot lock the key. Use a current Chrome, Edge or Safari.'
   };
   const SETUP_ERR = SL ? { bad_key: 'Claude ključa ni sprejel. Preveri, ali je prilepljen v celoti.', no_credit: 'Na računu Claude Console ni dobroimetja. Dodaj ga in poskusi znova.', no_model: 'Ta ključ ne more uporabljati izbranega modela. Izberi drugega.', blocked: 'Nastavitve računa Claude Console ne dovolijo uporabe iz brskalnika.', rate_limited: 'Preveč zahtev ali dosežena omejitev porabe. Poskusi pozneje.', upstream_error: 'Claude je trenutno zaseden. Poskusi čez nekaj minut.', offline: 'Ni povezave s Claudom. Preveri internet in poskusi znova.' } : { ...window.HOST_ERR, bad_key: 'Claude did not accept the key. Check that all of it was pasted.', no_model: 'This key cannot use the chosen model. Choose the other one.' };
@@ -158,7 +158,7 @@
   const show = html => { box.innerHTML = html; if (!box.open) box.showModal(); box.scrollTop = 0; };
   const msg = t => { $('keymsg').textContent = t; };
   const later = () => { $('keyclose').onclick = () => box.close(); };
-  box.addEventListener('close', () => { box.innerHTML = ''; showSpent(); done?.(!!key); done = null; });
+  box.addEventListener('close', () => { if (box.open) return; box.innerHTML = ''; showSpent(); mode(); done?.(!!key); done = null; });
 
   function unlockView() {
     show(`<form><h2 id="keyhead">${T.unlock}</h2><p>${T.unlockText}</p><input type="text" name="username" autocomplete="username" value="Stall price scanner" hidden>
@@ -207,8 +207,8 @@
   }
   function installView() {
     const ios = /iPhone|iPad/.test(navigator.userAgent), way = installed ? `<p>${T.done}</p>` : offer ? `<p>${T.installText}</p><div class="acts"><button type="button" id="keyinst" class="go">${T.installNow}</button></div>` : `<p>${T.installText} ${ios ? T.ios : T.menu}</p>`;
-    show(`<div><h2 id="keyhead">${T.install}</h2>${standalone.matches ? '' : way}${PHONE ? '' : `<h3>${T.phone}</h3>${vault ? `<p>${T.phoneText}</p>${qr(HOME + '#v=' + vault)}` : `<p>${T.phoneFirst}</p>`}`}<div class="acts"><button type="button" id="keyclose">${T.close}</button></div></div>`);
-    later(); if ($('keyinst')) $('keyinst').onclick = async () => { const o = offer; offer = null; o.prompt(); const r = await o.userChoice; if (r.outcome === 'accepted') installed = true; if (box.open) installView(); };
+    show(`<div><h2 id="keyhead">${T.install}</h2>${standalone.matches ? '' : way}${PHONE ? '' : `<h3>${T.phone}</h3><p>${vault ? T.phoneText : T.phonePlain}</p>${qr(vault ? HOME + '#v=' + vault : HOME)}`}<div class="acts"><button type="button" id="keyclose">${T.close}</button>${keyless() ? `<button type="button" id="keymode">${N.keyMode}</button>` : ''}</div></div>`);
+    later(); if ($('keymode')) $('keymode').onclick = setupView; if ($('keyinst')) $('keyinst').onclick = async () => { const o = offer; offer = null; o.prompt(); const r = await o.userChoice; if (r.outcome === 'accepted') installed = true; if (box.open) installView(); };
   }
   function accessView() {
     show(`<div><h2 id="keyhead">${T.settings}</h2><label for="keymodel">${T.model}</label><select id="keymodel">${Object.entries(MODELS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select><p class="dim">${T.used}${spent().toFixed(2)}</p>
@@ -223,8 +223,72 @@
   inst.onclick = installView; $('keyopen').onclick = () => key ? accessView() : vault || incoming ? unlockView() : setupView();
   const boot = (async () => {
     if (vault && !incoming && OK) { const k = await idb(s => s.get('key')).catch(() => null); if (k) try { key = await unseal(vault, k); } catch {} }
-    showSpent(); if (!key || incoming) vault || incoming ? unlockView() : setupView();
+    showSpent(); if (incoming || (vault && !key)) unlockView();
   })();
   window.hostReady = async () => { await boot; if (key) return true; return new Promise(ok => { done = ok; vault || incoming ? unlockView() : setupView(); }); };
+  /* ---------- without a key: the photo goes to the Claude app with ready-made instructions ---------- */
+  const N = SL ? {
+    scan: 'Vprašaj Claude', shoot: 'Slikaj', pick: 'Naloži', fit: 'Prilagodi', title: 'Skener cen', start: 'Slikaj predmete ali naloži fotografijo. Cene poišče tvoja aplikacija Claude.', ready: 'Fotografija je pripravljena.', first: 'Najprej slikaj predmete ali naloži fotografijo.',
+    head: 'Fotografija je pripravljena', how: 'Tapni <b>Pošlji v Claude</b>, na seznamu izberi <b>Claude</b> in tam pošlji sporočilo.', market: 'Kje prodajaš', send: 'Pošlji v Claude', paste: 'Če v Claudu ni navodila, ga prilepi v sporočilo. Že je kopirano.', copy: 'Kopiraj navodilo', copied: 'Navodilo je kopirano.', noCopy: 'Navodila ni bilo mogoče kopirati.',
+    manual: 'Ta brskalnik fotografije ne more poslati neposredno. Naredi tako:', m1: 'Kopiraj navodilo.', m2: 'Shrani fotografijo.', m3: 'Odpri Claude, dodaj fotografijo in prilepi navodilo.', saveIt: 'Shrani fotografijo', openIt: 'Odpri Claude', sent: 'Odgovor s cenami je v aplikaciji Claude.', keyMode: 'Uporabi s ključem API',
+    prompt: p => `Na fotografiji so rabljeni predmeti, ki jih želim oceniti in prodati. Država prodaje: ${LANDS[p.land] || p.land}, valuta ${p.cur}.
+
+1. Naštej VSE predmete na sliki, tudi majhne in delno zakrite. Preglej jo od leve proti desni in od zgoraj navzdol.
+2. Za vsak predmet določi vrsto, znamko ali izdelovalca, model in približno starost. Povej, kaj na sliki to dokazuje. Če znamke ali starosti ne vidiš, napiši »ni razvidno« in ne ugibaj.
+3. Na spletu poišči primerljive predmete (${p.sites} in podobno). Prednost imajo dejansko prodani pred oglaševanimi. Navedi ceno in povezavo. Povezav in cen si ne izmišljuj; če primerjave ne najdeš, to napiši.
+4. Oceni realno ceno: nizko, običajno in visoko, ter zanesljivost ocene (visoka, srednja, nizka). Upoštevaj vidno stanje.
+5. Predlagaj, kje predmet najbolje prodati, in kaj približno ostane po proviziji.
+
+Odgovori v slovenščini. Najprej naj bo tabela: številka, predmet in mesto na sliki, znamka in starost, običajna cena, razpon, zanesljivost, kje prodati. Nato za 5 najvrednejših predmetov dodaj dokaze, primerljive oglase s povezavami in kaj moram preveriti v živo. Na koncu navedi skupno vrednost, najboljšo najdbo in katere dele naj slikam od blizu za zanesljivejšo oceno.`
+  } : {
+    scan: 'Ask Claude', shoot: 'Take photo', pick: 'Upload', fit: 'Fit', title: 'Stall price scanner', start: 'Photograph the items or upload a photo. Your Claude app finds the prices.', ready: 'The photo is ready.', first: 'Take or upload a photo first.',
+    head: 'The photo is ready', how: 'Tap <b>Send to Claude</b>, choose <b>Claude</b> in the list, and send the message there.', market: 'Where you would sell', send: 'Send to Claude', paste: 'If the instructions are missing in Claude, paste them into the message. They are already copied.', copy: 'Copy instructions', copied: 'Instructions copied.', noCopy: 'The instructions could not be copied.',
+    manual: 'This browser cannot send the photo directly. Do this instead:', m1: 'Copy the instructions.', m2: 'Save the photo.', m3: 'Open Claude, add the photo and paste the instructions.', saveIt: 'Save photo', openIt: 'Open Claude', sent: 'The answer with prices is in the Claude app.', keyMode: 'Use with an API key',
+    prompt: p => `This photo shows second-hand items I want to value and sell. Market: ${p.land}, currency ${p.cur}.
+
+1. List EVERY item in the photo, including small and partly hidden ones. Go left to right and top to bottom.
+2. For each item give the kind, brand or maker, model and approximate age, and say what in the photo shows it. If the brand or age is not visible, write "not visible" and do not guess.
+3. Search the web for comparable items (${p.sites} and similar). Prefer actual sales over asking prices. Give the price and link. Do not invent links or prices; if you find no comparison, say so.
+4. Estimate a realistic low, typical and high price and how reliable it is (high, medium, low). Take visible condition into account.
+5. Suggest the best place to sell it and roughly what is left after fees.
+
+Start with a table: number, item and place in the photo, brand and age, typical price, range, reliability, where to sell. Then, for the 5 most valuable items, add the evidence, comparable listings with links and what to check in person. End with the total value, the best find and which parts to photograph close up for a more reliable estimate.`
+  };
+  const LANDS = { Slovenia: 'Slovenija', Croatia: 'Hrvaška', Germany: 'Nemčija', Austria: 'Avstrija', Italy: 'Italija', France: 'Francija', 'United Kingdom': 'Združeno kraljestvo', Switzerland: 'Švica', 'United States': 'ZDA' };
+  const landName = t => { const n = t.replace(/ \(.*/, ''); return SL ? t.replace(n, LANDS[n] || n) : t; };
+  const keyless = () => !key && !vault && !incoming, tell = t => { $('status').className = ''; $('status').textContent = t; };
+  window.hostKeyless = keyless; window.hostScanLabel = N.scan;
+  const WORDS = [['.tools .cam', 'shoot'], ['.tools label[for=pick]', 'pick'], ['nav label[for=shoot]', 'shoot'], ['#zfit', 'fit'], ['h1', 'title']].map(([q, k]) => [document.querySelector(q), k]).map(([e, k]) => [e, k, e.textContent]);
+  let shown = null;
+  function mode() {
+    const on = keyless(); if (on === shown) return; shown = on;
+    document.body.classList.toggle('keyless', on); for (const [e, k, old] of WORDS) e.textContent = on ? N[k] : old;
+    if (on) $('scan').textContent = N.scan;
+    window.stallRedraw?.(); if (on && window.stallPhoto) tell(stallPhoto().isExample ? N.start : N.ready);
+  }
+  function sendView() {
+    const p = stallPhoto(); if (!p.blob || p.isExample) return tell(N.first);
+    const file = new File([p.blob], 'predmeti.jpg', { type: 'image/jpeg' }), text = () => N.prompt(stallPhoto()), can = (() => { try { return !!navigator.canShare?.({ files: [file] }); } catch { return false; } })();
+    const copy = () => navigator.clipboard ? navigator.clipboard.writeText(text()).then(() => true, () => false) : Promise.resolve(false);
+    const view = direct => {
+      show(`<div><h2 id="keyhead">${N.head}</h2>${direct ? `<p>${N.how}</p>` : `<p>${N.manual}</p><ol><li>${N.m1}</li><li>${N.m2}</li><li>${N.m3}</li></ol>`}
+        <label for="sendmarket">${N.market}</label><select id="sendmarket">${[...$('market').options].map(o => `<option value="${o.value}">${landName(o.textContent)}</option>`).join('')}</select>
+        ${direct ? `<div class="acts"><button type="button" id="send" class="go">${N.send}</button></div><p class="dim">${N.paste}</p>` : ''}<p id="keymsg" role="status"></p>
+        <div class="acts"><button type="button" id="sendcopy">${N.copy}</button>${direct ? '' : `<button type="button" id="sendsave">${N.saveIt}</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">${N.openIt}</a>`}<button type="button" id="keyclose">${T.close}</button></div></div>`);
+      later(); $('sendmarket').value = $('market').value; $('sendmarket').onchange = e => { $('market').value = e.target.value; $('market').dispatchEvent(new Event('change')); };
+      $('sendcopy').onclick = async () => { const ok = await copy(); if ($('keymsg')) msg(ok ? N.copied : N.noCopy); };
+      if ($('sendsave')) $('sendsave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+      if ($('send')) $('send').onclick = async () => {
+        copy(); // not awaited: sharing must start directly from the tap
+        try { await navigator.share({ files: [file], text: text() }); box.close(); tell(N.sent); }
+        catch (e) { if (e.name !== 'AbortError' && box.open) view(false); }
+      };
+    };
+    view(can);
+  }
+  window.hostLoaded = () => { if (keyless()) { tell(N.ready); sendView(); } };
+  window.hostStarted = () => { shown = null; mode(); };
+  document.addEventListener('click', e => { if (e.target.closest?.('#scan') && keyless()) { e.preventDefault(); e.stopImmediatePropagation(); sendView(); } }, true);
+  mode();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

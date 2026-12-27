@@ -145,3 +145,9 @@ nav,#peek{display:none}
 #keybox .qr{display:block;width:min(300px,100%);margin:10px auto;border-radius:10px}#keybox b{overflow-wrap:anywhere}
 #install{display:flex;align-items:center;justify-content:center;gap:8px}#install[hidden]{display:none}
 @media(max-width:899px){.tools #install{flex:none;width:48px;padding:8px}#install span{display:none}}
+
+/* without a key: one simple screen, the answer appears in the Claude app */
+.keyless aside,.keyless #add,.keyless #tags,.keyless #peek,.keyless #goPhoto,.keyless #goItems{display:none!important}
+.keyless main{grid-template-columns:minmax(0,1fr)}.keyless #status{font-size:17px;color:var(--ink)}
+@media(max-width:899px){.keyless nav{grid-template-columns:1fr}}
+#keybox a.btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}

@@ -198,7 +198,7 @@ function verdict(i) {
     : i.ask <= max ? `Good buy: about ${money(gain)} left, before postage${best?.net == null ? ' and fees' : ''}.`
     : gain > 0 ? `Risky: at most about ${money(gain)} left. Offer ${money(max)}.` : `Too expensive to resell. Offer ${money(max)}.`;
 }
-function draw() { $('scan').textContent = items.length && !isExample ? 'Scan again' : 'Scan this photo'; $('scan').classList.toggle('go', !items.length || isExample); drawTags(); drawSum(); drawList(); drawItem(); $('copy').disabled = !items.length; }
+function draw() { $('scan').textContent = window.hostKeyless?.() ? hostScanLabel : items.length && !isExample ? 'Scan again' : 'Scan this photo'; $('scan').classList.toggle('go', !items.length || isExample); drawTags(); drawSum(); drawList(); drawItem(); $('copy').disabled = !items.length; }
 /* Phone: two screens (photo, items), and an item opens over both. */
 const small = matchMedia('(max-width:899px)'), phone = () => small.matches;
 let opened = false;
@@ -597,12 +597,13 @@ async function load(file) {
   try { await setPhoto(file); } catch { return say('That file could not be opened as a photo. Try a JPEG or PNG.', true); }
   if (opened) closeItem(); view('photo');
   isExample = false; items = []; sel = null; failed = []; cur = place().cur; layout(); draw(); save();
-  say('Photo ready. Choose Scan this photo.');
+  say('Photo ready. Choose Scan this photo.'); window.hostLoaded?.();
 }
 for (const id of ['shoot', 'pick']) $(id).onchange = e => { load(e.target.files[0]); e.target.value = ''; };
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); load([...e.dataTransfer.files].find(f => f.type.startsWith('image/'))); });
 addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (f) load(f); });
+window.stallPhoto = () => ({ blob: photoBlob, isExample, ...place() }); window.stallRedraw = draw;
 $('scan').onclick = () => scan();
 let undo = null;
 const setZoom = (z, px, py) => {
@@ -678,7 +679,7 @@ async function showExample() {
     if (old?.blob) { await setPhoto(old.blob); items = (old.items || []).map(i => ({ alt: [], comps: [], extra: [], ...i })); cur = old.cur || 'EUR'; nextId = Math.max(0, ...items.map(i => i.id)) + 1; say(items.length ? 'Your last scan. Upload a new photo to start again.' : 'Photo ready. Choose Scan this photo.'); }
     else await showExample();
   } catch { say('Take or upload a photo to begin.'); }
-  view('photo'); draw();
+  view('photo'); draw(); window.hostStarted?.();
   const c = window.claude; if (!c?.use) return;
   c.use('sample').then(f => sample = f).catch(() => {});
   window.stallIncoming = async () => { const b = await window.hostPhoto?.(); if (b) await load(b); };
