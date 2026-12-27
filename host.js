@@ -229,7 +229,7 @@
   /* ---------- without a key: the photo goes to the Claude app with ready-made instructions ---------- */
   const N = SL ? {
     scan: 'Vprašaj Claude', shoot: 'Slikaj', pick: 'Naloži', fit: 'Prilagodi', title: 'Skener cen', start: 'Slikaj predmete ali naloži fotografijo. Cene poišče tvoja aplikacija Claude.', ready: 'Fotografija je pripravljena.', first: 'Najprej slikaj predmete ali naloži fotografijo.',
-    head: 'Fotografija je pripravljena', how: 'Tapni <b>Pošlji v Claude</b>, na seznamu izberi <b>Claude</b> in tam pošlji sporočilo. Če Claude ni viden, tapni <b>Več</b>.', market: 'Kje prodajaš', send: 'Pošlji v Claude', paste: 'Če v Claudu ni navodila, ga prilepi v sporočilo. Že je kopirano.', copy: 'Kopiraj navodilo', copied: 'Navodilo je kopirano.', noCopy: 'Navodila ni bilo mogoče kopirati.',
+    head: 'Fotografija je pripravljena', how: '<ol><li>Tapni <b>Pošlji v Claude</b> in izberi <b>Claude</b>. Če ga ne vidiš, tapni <b>Več</b>.</li><li>V Claudu pridrži polje za sporočilo in izberi <b>Prilepi</b>.</li><li>Pošlji sporočilo.</li></ol>', market: 'Kje prodajaš', send: 'Pošlji v Claude', paste: 'Navodilo za iskanje cen se kopira samo. Če je v Claudu že vpisano, ga ne lepi.', copy: 'Kopiraj navodilo', copied: 'Navodilo je kopirano.', noCopy: 'Navodila ni bilo mogoče kopirati.',
     manual: 'Ta brskalnik fotografije ne more poslati neposredno. Naredi tako:', m1: 'Kopiraj navodilo.', m2: 'Shrani fotografijo.', m3: 'Odpri Claude, dodaj fotografijo in prilepi navodilo.', saveIt: 'Shrani fotografijo', openIt: 'Odpri Claude', sent: 'Odgovor s cenami je v aplikaciji Claude.', keyMode: 'Uporabi s ključem API',
     prompt: p => `Na fotografiji so rabljeni predmeti, ki jih želim oceniti in prodati. Država prodaje: ${LANDS[p.land] || p.land}, valuta ${p.cur}.
 
@@ -242,7 +242,7 @@
 Odgovori v slovenščini. Najprej naj bo tabela: številka, predmet in mesto na sliki, znamka in starost, običajna cena, razpon, zanesljivost, kje prodati. Nato za 5 najvrednejših predmetov dodaj dokaze, primerljive oglase s povezavami in kaj moram preveriti v živo. Na koncu navedi skupno vrednost, najboljšo najdbo in katere dele naj slikam od blizu za zanesljivejšo oceno.`
   } : {
     scan: 'Ask Claude', shoot: 'Take photo', pick: 'Upload', fit: 'Fit', title: 'Stall price scanner', start: 'Photograph the items or upload a photo. Your Claude app finds the prices.', ready: 'The photo is ready.', first: 'Take or upload a photo first.',
-    head: 'The photo is ready', how: 'Tap <b>Send to Claude</b>, choose <b>Claude</b> in the list, and send the message there. If you do not see Claude, tap <b>More</b>.', market: 'Where you would sell', send: 'Send to Claude', paste: 'If the instructions are missing in Claude, paste them into the message. They are already copied.', copy: 'Copy instructions', copied: 'Instructions copied.', noCopy: 'The instructions could not be copied.',
+    head: 'The photo is ready', how: '<ol><li>Tap <b>Send to Claude</b> and choose <b>Claude</b>. If you do not see it, tap <b>More</b>.</li><li>In Claude, press and hold the message box and choose <b>Paste</b>.</li><li>Send the message.</li></ol>', market: 'Where you would sell', send: 'Send to Claude', paste: 'The instructions for finding prices are copied for you. If they are already in Claude, do not paste them.', copy: 'Copy instructions', copied: 'Instructions copied.', noCopy: 'The instructions could not be copied.',
     manual: 'This browser cannot send the photo directly. Do this instead:', m1: 'Copy the instructions.', m2: 'Save the photo.', m3: 'Open Claude, add the photo and paste the instructions.', saveIt: 'Save photo', openIt: 'Open Claude', sent: 'The answer with prices is in the Claude app.', keyMode: 'Use with an API key',
     prompt: p => `This photo shows second-hand items I want to value and sell. Market: ${p.land}, currency ${p.cur}.
 
@@ -271,7 +271,7 @@ Start with a table: number, item and place in the photo, brand and age, typical 
     const file = new File([p.blob], 'predmeti.jpg', { type: 'image/jpeg' }), text = () => N.prompt(stallPhoto()), can = (() => { try { return !!navigator.canShare?.({ files: [file] }); } catch { return false; } })();
     const copy = () => navigator.clipboard ? navigator.clipboard.writeText(text()).then(() => true, () => false) : Promise.resolve(false);
     const view = direct => {
-      show(`<div><h2 id="keyhead">${N.head}</h2>${direct ? `<p>${N.how}</p>` : `<p>${N.manual}</p><ol><li>${N.m1}</li><li>${N.m2}</li><li>${N.m3}</li></ol>`}
+      show(`<div><h2 id="keyhead">${N.head}</h2>${direct ? N.how : `<p>${N.manual}</p><ol><li>${N.m1}</li><li>${N.m2}</li><li>${N.m3}</li></ol>`}
         <label for="sendmarket">${N.market}</label><select id="sendmarket">${[...$('market').options].map(o => `<option value="${o.value}">${landName(o.textContent)}</option>`).join('')}</select>
         ${direct ? `<div class="acts"><button type="button" id="send" class="go">${N.send}</button></div><p class="dim">${N.paste}</p>` : ''}<p id="keymsg" role="status"></p>
         <div class="acts"><button type="button" id="sendcopy">${N.copy}</button>${direct ? '' : `<button type="button" id="sendsave">${N.saveIt}</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">${N.openIt}</a>`}<button type="button" id="keyclose">${T.close}</button></div></div>`);
